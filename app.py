@@ -1,6 +1,15 @@
-import streamlit as st
+import os
 
+import streamlit as st
+from dotenv import load_dotenv
+
+from rag.chunking import chunk_documents
 from rag.ingestion import extract_pdf_text
+
+load_dotenv()
+
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
+CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "50"))
 
 st.set_page_config(page_title="AI Manager Knowledge Assistant", page_icon="📚")
 
@@ -11,24 +20,33 @@ uploaded_files = st.file_uploader(
     "Upload company documents", type=["pdf"], accept_multiple_files=True
 )
 
-if st.button("Process Documents", disabled=not uploaded_files):
+if uploaded_files and st.button("Process Documents"):
+    documents = []
+
+    # Step 1: Text extraction
     for uploaded_file in uploaded_files:
-        try:
-            documents = extract_pdf_text(
-                pdf_file=uploaded_file, file_name=uploaded_file.name
-            )
+        extracted_pages = extract_pdf_text(uploaded_file, uploaded_file.name)
 
-            if not documents:
-                st.warning(f"No text found in {uploaded_file.name}")
-                continue
+        documents.extend(extracted_pages)
 
-            st.success(f"{uploaded_file.name}: {len(documents)} pages extracted.")
+    # Step 2: Text chunking
+    chunks = chunk_documents(
+        documents, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP
+    )
 
-            for document in documents:
-                page = document["metadata"]["page"]
+    st.success("Document processing completed!")
 
-                with st.expander(f"{uploaded_file.name} - Page {page}"):
-                    st.text(document["text"])
+    col1, col2, col3 = st.columns(3)
 
-        except Exception as error:
-            st.error(f"Failed to process {uploaded_file.name}: {error}")
+    col1.metric("Documents", len(uploaded_files))
+    col2.metric("Extracted Pages", len(documents))
+    col3.metric("Total Chunks", len(chunks))
+
+    st.subheader("Chunk Preview")
+
+    for chunk in chunks:
+        metadata = chunk["metadata"]
+
+        with st.expander(metadata["chunk_id"]):
+            st.json(metadata)
+            st.write(chunk["text"])
