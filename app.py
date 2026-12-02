@@ -6,64 +6,182 @@ from dotenv import load_dotenv
 from rag.chunking import chunk_documents
 from rag.embedding import embed_chunks
 from rag.ingestion import extract_pdf_text
+from rag.vector_store import (
+    count_documents,
+    store_embeddings,
+)
 
 load_dotenv()
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "50"))
 
-st.set_page_config(page_title="AI Manager Knowledge Assistant", page_icon="📚")
+st.set_page_config(
+    page_title="AI Manager Knowledge Assistant",
+    page_icon="📚",
+)
 
 st.title("AI Manager Knowledge Assistant")
 st.subheader("Document Upload")
 
 uploaded_files = st.file_uploader(
-    "Upload company documents", type=["pdf"], accept_multiple_files=True
+    "Upload company documents",
+    type=["pdf"],
+    accept_multiple_files=True,
 )
 
-if uploaded_files and st.button("Process Documents"):
-    documents = []
+# Initialize session state
+if "documents" not in st.session_state:
+    st.session_state["documents"] = []
 
-    # Step 1: Text extraction
-    for uploaded_file in uploaded_files:
-        extracted_pages = extract_pdf_text(uploaded_file, uploaded_file.name)
+if "chunks" not in st.session_state:
+    st.session_state["chunks"] = []
 
-        documents.extend(extracted_pages)
+if "embedded_chunks" not in st.session_state:
+    st.session_state["embedded_chunks"] = []
 
-    # Step 2: Text chunking
-    chunks = chunk_documents(
-        documents, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP
+if "stored_count" not in st.session_state:
+    st.session_state["stored_count"] = 0
+
+
+# Process Documents
+if st.button("Process Documents", disabled=not uploaded_files):
+    # Reset session state
+    st.session_state["documents"] = []
+    st.session_state["chunks"] = []
+    st.session_state["embedded_chunks"] = []
+    st.session_state["stored_count"] = 0
+
+    try:
+        documents = []
+
+        # Step 1: Text extraction
+        with st.spinner("Extracting PDF text..."):
+            for uploaded_file in uploaded_files:
+                extracted_pages = extract_pdf_text(
+                    uploaded_file,
+                    uploaded_file.name,
+                )
+
+                documents.extend(extracted_pages)
+
+        st.session_state["documents"] = documents
+
+        st.success("Text extraction completed!")
+
+        # Step 2: Text chunking
+        with st.spinner("Splitting documents into chunks..."):
+            chunks = chunk_documents(
+                documents,
+                chunk_size=CHUNK_SIZE,
+                chunk_overlap=CHUNK_OVERLAP,
+            )
+
+        st.session_state["chunks"] = chunks
+
+        if not chunks:
+            st.warning("No chunks generated.")
+
+        else:
+            st.success("Text chunking completed!")
+
+            # Step 3: Generate embeddings
+            with st.spinner("Generating embeddings..."):
+                embedded_chunks = embed_chunks(chunks)
+
+            st.session_state["embedded_chunks"] = embedded_chunks
+
+            if not embedded_chunks:
+                st.warning("No embeddings generated.")
+
+            else:
+                st.success("Embeddings generated successfully!")
+
+                # Step 4: Store embeddings
+                with st.spinner("Storing embeddings..."):
+                    print("[DEBUG] Starting store embeddings")
+                    print("[DEBUG] Total embeddings:", len(embedded_chunks))
+                    print("[DEBUG] Count before:", count_documents())
+
+                    stored_count = store_embeddings(embedded_chunks)
+
+                    print("[DEBUG] Stored count:", stored_count)
+                    print("[DEBUG] Count after:", count_documents())
+
+                st.session_state["stored_count"] = stored_count
+
+                st.success(
+                    f"Successfully stored {stored_count} chunks in Vector Database!"
+                )
+
+                st.success("Document processing completed!")
+
+    except Exception as e:
+        st.error("Document processing failed.")
+        st.exception(e)
+
+
+# Get data from session state
+documents = st.session_state["documents"]
+chunks = st.session_state["chunks"]
+embedded_chunks = st.session_state["embedded_chunks"]
+stored_count = st.session_state["stored_count"]
+
+
+# Processing Summary
+if documents:
+    st.subheader("Processing Summary")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Documents",
+        len({doc["metadata"]["source"] for doc in documents}),
     )
 
-    if chunks:
-        with st.spinner("Generating embeddings..."):
-            embedded_chunks = embed_chunks(chunks)
-
-        st.session_state["embedded_chunks"] = embedded_chunks
-
-        st.success("Embeddings generated successfully!")
-
-        st.write("Total embeddings:", len(embedded_chunks))
-
-        st.write("Embedding dimensions:", len(embedded_chunks[0]["embedding"]))
-
-        st.subheader("Embedding Preview")
-
-        st.json(
-            {
-                "metadata": embedded_chunks[0]["metadata"],
-                "embedding_preview": embedded_chunks[0]["embedding"][:10],
-            }
-        )
-
-    st.success("Document processing completed!")
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric("Documents", len(uploaded_files))
     col2.metric("Extracted Pages", len(documents))
     col3.metric("Total Chunks", len(chunks))
+    col4.metric("Stored Chunks", stored_count)
 
+
+# Embedding Preview
+if embedded_chunks:
+    st.subheader("Embedding Preview")
+
+    st.write(
+        "Total embeddings:",
+        len(embedded_chunks),
+    )
+
+    st.write(
+        "Embedding dimensions:",
+        len(embedded_chunks[0]["embedding"]),
+    )
+
+    st.json(
+        {
+            "metadata": embedded_chunks[0]["metadata"],
+            "embedding_preview": embedded_chunks[0]["embedding"][:10],
+        }
+    )
+
+
+# Vector Database Summary
+st.subheader("Vector Database")
+
+try:
+    st.metric(
+        "Total chunks in Vector Database",
+        count_documents(),
+    )
+
+except Exception as e:
+    st.error("Failed to read Vector Database.")
+    st.exception(e)
+
+
+# Chunk Preview
+if chunks:
     st.subheader("Chunk Preview")
 
     for chunk in chunks:
