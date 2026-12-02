@@ -4,6 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from rag.chunking import chunk_documents
+from rag.embedding import embed_chunks
 from rag.ingestion import extract_pdf_text
 
 load_dotenv()
@@ -33,6 +34,27 @@ if uploaded_files and st.button("Process Documents"):
     chunks = chunk_documents(
         documents, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP
     )
+
+    if chunks:
+        with st.spinner("Generating embeddings..."):
+            embedded_chunks = embed_chunks(chunks)
+
+        st.session_state["embedded_chunks"] = embedded_chunks
+
+        st.success("Embeddings generated successfully!")
+
+        st.write("Total embeddings:", len(embedded_chunks))
+
+        st.write("Embedding dimensions:", len(embedded_chunks[0]["embedding"]))
+
+        st.subheader("Embedding Preview")
+
+        st.json(
+            {
+                "metadata": embedded_chunks[0]["metadata"],
+                "embedding_preview": embedded_chunks[0]["embedding"][:10],
+            }
+        )
 
     st.success("Document processing completed!")
 
