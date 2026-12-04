@@ -4,7 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from rag.chunking import chunk_documents
-from rag.embedding import embed_chunks
+from rag.embedding import embed_chunks, embed_query
 from rag.ingestion import extract_pdf_text
 from rag.vector_store import (
     count_documents,
@@ -190,3 +190,31 @@ if chunks:
         with st.expander(metadata["chunk_id"]):
             st.json(metadata)
             st.write(chunk["text"])
+
+st.divider()
+
+st.subheader("Ask a Question")
+
+query = st.text_input(
+    "Enter your question",
+    placeholder="How many annual leave days do employees get?",
+)
+
+if st.button("Ask"):
+    if not query.strip():
+        st.warning("Please enter a question.")
+    else:
+        try:
+            with st.spinner("Generating query embedding..."):
+                query_embedding = embed_query(query)
+
+            st.success("Query embedding generated successfully!")
+
+            with st.expander("Query Embedding Debug"):
+                st.write("Query:", query)
+                st.write("Dimensions:", len(query_embedding))
+                st.write("First 10 values:", query_embedding[:10])
+                st.write("Full embedding:", query_embedding)
+
+        except Exception as e:
+            st.error(f"Failed to generate query embedding: {e}")
