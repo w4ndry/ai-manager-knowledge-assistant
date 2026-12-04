@@ -4,6 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from rag.chunking import chunk_documents
+from rag.context import build_context
 from rag.embedding import embed_chunks, embed_query
 from rag.ingestion import extract_pdf_text
 from rag.vector_store import (
@@ -193,58 +194,48 @@ if chunks:
             st.write(chunk["text"])
 
 st.divider()
+st.subheader("Ask Question")
 
-st.subheader("Ask a Question")
-
-question = st.text_input(
-    "Enter your question",
-    placeholder="How many annual leave days do employees get?",
-)
+question = st.text_input("Enter your question")
 
 if st.button("Ask"):
     if not question.strip():
         st.warning("Please enter a question.")
 
     elif count_documents() == 0:
-        st.warning("Please upload and process documents first.")
+        st.warning("Please upload documents first.")
 
     else:
-        # Step 1: Query embedding
-        with st.spinner("Generating query embedding..."):
+        with st.spinner("Searching relevant documents..."):
+            # Step 1: Query Embedding
             query_embedding = embed_query(question)
 
-        # Step 2: Similarity search
-        with st.spinner("Searching relevant documents..."):
+            # Step 2: Similarity Search
             retrieved_chunks = similarity_search(
                 query_embedding=query_embedding,
                 top_k=3,
             )
 
-        st.success(f"Retrieved {len(retrieved_chunks)} relevant candidates.")
+            # Step 3: Context Construction
+            context = build_context(retrieved_chunks)
 
-        # Step 3: Display retrieved chunks
-        st.subheader("Retrieved Chunks")
+        if not retrieved_chunks:
+            st.warning("No relevant documents found.")
 
-        for i, chunk in enumerate(retrieved_chunks, start=1):
-            metadata = chunk["metadata"]
+        else:
+            st.success("Context constructed successfully.")
 
-            with st.expander(
-                f"Result {i} | Similarity: {chunk['similarity']:.4f}",
-                expanded=(i == 1),
-            ):
-                st.write("**Source:**", metadata.get("source"))
-                st.write("**Page:**", metadata.get("page"))
-                st.write("**Chunk ID:**", chunk["id"])
-                st.write("**Distance:**", chunk["distance"])
-                st.write("**Similarity:**", chunk["similarity"])
+            st.subheader("Retrieved Chunks")
 
-                st.markdown("**Content:**")
-                st.write(chunk["text"])
+            for index, chunk in enumerate(retrieved_chunks, start=1):
+                metadata = chunk["metadata"]
 
-        # Debug information
-        with st.expander("Similarity Search Debug"):
-            st.write(
-                "Embedding dimensions:",
-                len(query_embedding),
-            )
-            st.json(retrieved_chunks)
+                with st.expander(f"Chunk {index}"):
+                    st.write("Source:", metadata.get("source"))
+                    st.write("Page:", metadata.get("page"))
+                    st.write("Distance:", chunk["distance"])
+                    st.write("Similarity:", chunk["similarity"])
+                    st.write(chunk["text"])
+
+            st.subheader("Constructed Context")
+            st.code(context, language="text")
