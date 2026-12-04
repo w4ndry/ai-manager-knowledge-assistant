@@ -7,6 +7,7 @@ from rag.chunking import chunk_documents
 from rag.context import build_context
 from rag.embedding import embed_chunks, embed_query
 from rag.ingestion import extract_pdf_text
+from rag.prompt import build_prompt
 from rag.vector_store import (
     count_documents,
     similarity_search,
@@ -218,6 +219,12 @@ if st.button("Ask"):
 
             # Step 3: Context Construction
             context = build_context(retrieved_chunks)
+
+            # Step 4: Prompt Construction
+            messages = build_prompt(question, context)
+
+            with st.expander("Debug: Generated Prompt"):
+                st.json(messages)
 
         if not retrieved_chunks:
             st.warning("No relevant documents found.")
