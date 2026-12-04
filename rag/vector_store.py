@@ -68,3 +68,46 @@ def store_embeddings(embedded_chunks: list[dict]) -> int:
 def count_documents() -> int:
     collection = get_collection()
     return collection.count()
+
+
+def similarity_search(
+    query_embedding: list,
+    top_k: int = 3,
+) -> list[dict]:
+
+    if top_k <= 0:
+        raise ValueError("top_k must be greater than 0")
+
+    collection = get_collection()
+
+    total_documents = collection.count()
+
+    if total_documents == 0:
+        return []
+
+    results = collection.query(
+        query_embeddings=[query_embedding],
+        n_results=min(top_k, total_documents),
+        include=[
+            "documents",
+            "metadatas",
+            "distances",
+        ],
+    )
+
+    retrieved_chunks = []
+
+    for i in range(len(results["ids"][0])):
+        distance = results["distances"][0][i]
+
+        retrieved_chunks.append(
+            {
+                "id": results["ids"][0][i],
+                "text": results["documents"][0][i],
+                "metadata": results["metadatas"][0][i],
+                "distance": distance,
+                "similarity": 1 - distance,
+            }
+        )
+
+    return retrieved_chunks

@@ -8,6 +8,7 @@ from rag.embedding import embed_chunks, embed_query
 from rag.ingestion import extract_pdf_text
 from rag.vector_store import (
     count_documents,
+    similarity_search,
     store_embeddings,
 )
 
@@ -195,26 +196,55 @@ st.divider()
 
 st.subheader("Ask a Question")
 
-query = st.text_input(
+question = st.text_input(
     "Enter your question",
     placeholder="How many annual leave days do employees get?",
 )
 
 if st.button("Ask"):
-    if not query.strip():
+    if not question.strip():
         st.warning("Please enter a question.")
+
+    elif count_documents() == 0:
+        st.warning("Please upload and process documents first.")
+
     else:
-        try:
-            with st.spinner("Generating query embedding..."):
-                query_embedding = embed_query(query)
+        # Step 1: Query embedding
+        with st.spinner("Generating query embedding..."):
+            query_embedding = embed_query(question)
 
-            st.success("Query embedding generated successfully!")
+        # Step 2: Similarity search
+        with st.spinner("Searching relevant documents..."):
+            retrieved_chunks = similarity_search(
+                query_embedding=query_embedding,
+                top_k=3,
+            )
 
-            with st.expander("Query Embedding Debug"):
-                st.write("Query:", query)
-                st.write("Dimensions:", len(query_embedding))
-                st.write("First 10 values:", query_embedding[:10])
-                st.write("Full embedding:", query_embedding)
+        st.success(f"Retrieved {len(retrieved_chunks)} relevant candidates.")
 
-        except Exception as e:
-            st.error(f"Failed to generate query embedding: {e}")
+        # Step 3: Display retrieved chunks
+        st.subheader("Retrieved Chunks")
+
+        for i, chunk in enumerate(retrieved_chunks, start=1):
+            metadata = chunk["metadata"]
+
+            with st.expander(
+                f"Result {i} | Similarity: {chunk['similarity']:.4f}",
+                expanded=(i == 1),
+            ):
+                st.write("**Source:**", metadata.get("source"))
+                st.write("**Page:**", metadata.get("page"))
+                st.write("**Chunk ID:**", chunk["id"])
+                st.write("**Distance:**", chunk["distance"])
+                st.write("**Similarity:**", chunk["similarity"])
+
+                st.markdown("**Content:**")
+                st.write(chunk["text"])
+
+        # Debug information
+        with st.expander("Similarity Search Debug"):
+            st.write(
+                "Embedding dimensions:",
+                len(query_embedding),
+            )
+            st.json(retrieved_chunks)
