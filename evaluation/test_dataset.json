@@ -1,0 +1,60 @@
+[
+    {
+        "id": "TC001",
+        "category": "direct_question",
+        "question": "How many days of annual leave am I entitled to?",
+        "expected_source": "leave policy",
+        "expected_keywords": ["15 working days"],
+        "expected_abstention": false
+    },
+    {
+        "id": "TC002",
+        "category": "paraphrased_question",
+        "question": "What is my yearly vacation allowance?",
+        "expected_source": "leave policy",
+        "expected_keywords": ["15 working days"],
+        "expected_abstention": false
+    },
+    {
+        "id": "TC003",
+        "category": "direct_question",
+        "question": "What are the company's standard working hours?",
+        "expected_source": "employee handbook",
+        "expected_keywords": [],
+        "expected_abstention": false
+    },
+    {
+        "id": "TC004",
+        "category": "document_retrieval",
+        "question": "What procedures are described in the company SOP?",
+        "expected_source": "company sop",
+        "expected_keywords": [],
+        "expected_abstention": false
+    },
+    {
+        "id": "TC005",
+        "category": "missing_information",
+        "question": "How many days of marriage leave am I entitled to?",
+        "expected_source": null,
+        "expected_keywords": [],
+        "expected_abstention": true,
+        "allowed_citations": [
+            {
+                "source": "02_Employee_Leave_Policy.pdf",
+                "page": 1
+            },
+            {
+                "source": "02_Employee_Leave_Policy.pdf",
+                "page": 3
+            }
+        ]
+    },
+    {
+        "id": "TC006",
+        "category": "out_of_scope",
+        "question": "What is the capital city of Japan?",
+        "expected_source": null,
+        "expected_keywords": [],
+        "expected_abstention": true
+    }
+]

@@ -1,3 +1,4 @@
+import logging
 import os
 
 import streamlit as st
@@ -17,6 +18,8 @@ from rag.vector_store import (
 )
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "50"))
@@ -49,30 +52,89 @@ if "stored_count" not in st.session_state:
     st.session_state["stored_count"] = 0
 
 
-# Process Documents
-if st.button("Process Documents", disabled=not uploaded_files):
+def process_documents(uploaded_files):
     # Reset session state
     st.session_state["documents"] = []
     st.session_state["chunks"] = []
     st.session_state["embedded_chunks"] = []
     st.session_state["stored_count"] = 0
 
-    try:
-        documents = []
+    documents = []
+    successful_files = []
+    failed_files = []
 
+    try:
         # Step 1: Text extraction
         with st.spinner("Extracting PDF text..."):
             for uploaded_file in uploaded_files:
-                extracted_pages = extract_pdf_text(
-                    uploaded_file,
-                    uploaded_file.name,
-                )
+                filename = uploaded_file.name
 
-                documents.extend(extracted_pages)
+                try:
+                    # Validate file size
+                    if uploaded_file.size == 0:
+                        st.error(f"{filename} is an empty file.")
+                        failed_files.append(filename)
+                        continue
 
-        st.session_state["documents"] = documents
+                    # Extract PDF text
+                    uploaded_file.seek(0)
 
-        st.success("Text extraction completed!")
+                    extracted_pages = extract_pdf_text(
+                        uploaded_file,
+                        filename,
+                    )
+
+                    # Filter pages without extractable text
+                    valid_pages = [
+                        page
+                        for page in (extracted_pages or [])
+                        if (page.get("text") or "").strip()
+                    ]
+
+                    # Validate extracted text
+                    if not valid_pages:
+                        st.error(
+                            f"No extractable text found in {filename}. "
+                            "The PDF may be blank or image-based."
+                        )
+
+                        failed_files.append(filename)
+                        continue
+
+                    documents.extend(valid_pages)
+                    successful_files.append(filename)
+
+                except Exception as error:
+                    # Log technical errors in the terminal
+                    logger.exception(
+                        "Failed to extract PDF: %s",
+                        filename,
+                    )
+
+                    error_message = str(error).lower()
+
+                    if "password-protected" in error_message:
+                        st.error(
+                            f"{filename} is password-protected. "
+                            "Please upload an unlocked PDF."
+                        )
+
+                    else:
+                        st.error(
+                            f"Unable to read {filename}. "
+                            "Please upload a valid PDF file."
+                        )
+
+                    failed_files.append(filename)
+
+        # Stop processing if all files are invalid
+        if not documents:
+            if len(uploaded_files) > 1:
+                st.error("None of the uploaded documents could be processed.")
+
+            return
+
+        st.success(f"Text extracted from {len(successful_files)} file(s).")
 
         # Step 2: Text chunking
         with st.spinner("Splitting documents into chunks..."):
@@ -82,48 +144,72 @@ if st.button("Process Documents", disabled=not uploaded_files):
                 chunk_overlap=CHUNK_OVERLAP,
             )
 
-        st.session_state["chunks"] = chunks
-
         if not chunks:
-            st.warning("No chunks generated.")
+            st.error("No chunks generated. Processing stopped.")
+            return
+
+        st.success("Text chunking completed!")
+
+        # Step 3: Generate embeddings
+        with st.spinner("Generating embeddings..."):
+            embedded_chunks = embed_chunks(chunks)
+
+        if not embedded_chunks:
+            st.error("No embeddings generated. Processing stopped.")
+            return
+
+        if len(embedded_chunks) != len(chunks):
+            st.error("Some chunks could not be embedded.")
+            return
+
+        st.success("Embeddings generated successfully!")
+
+        # Step 4: Store embeddings
+        with st.spinner("Storing embeddings..."):
+            stored_count = store_embeddings(embedded_chunks)
+
+        if not stored_count:
+            st.warning(
+                "No chunks were reported as stored. Please check the Vector Database."
+            )
+            return
+
+        # Update session state
+        st.session_state["documents"] = documents
+        st.session_state["chunks"] = chunks
+        st.session_state["embedded_chunks"] = embedded_chunks
+        st.session_state["stored_count"] = stored_count
+
+        if stored_count != len(embedded_chunks):
+            st.warning(
+                f"Only {stored_count} of "
+                f"{len(embedded_chunks)} chunks were reported as stored."
+            )
+            return
+
+        st.success(f"Successfully stored {stored_count} chunks in Vector Database!")
+
+        # Final processing status
+        if failed_files:
+            st.warning(
+                f"Processing completed: "
+                f"{len(successful_files)} of "
+                f"{len(uploaded_files)} files processed. "
+                f"{len(failed_files)} file(s) skipped."
+            )
 
         else:
-            st.success("Text chunking completed!")
+            st.success("Document processing completed!")
 
-            # Step 3: Generate embeddings
-            with st.spinner("Generating embeddings..."):
-                embedded_chunks = embed_chunks(chunks)
+    except Exception:
+        logger.exception("Document processing failed.")
 
-            st.session_state["embedded_chunks"] = embedded_chunks
+        st.error("Document processing failed. Please try again.")
 
-            if not embedded_chunks:
-                st.warning("No embeddings generated.")
 
-            else:
-                st.success("Embeddings generated successfully!")
-
-                # Step 4: Store embeddings
-                with st.spinner("Storing embeddings..."):
-                    print("[DEBUG] Starting store embeddings")
-                    print("[DEBUG] Total embeddings:", len(embedded_chunks))
-                    print("[DEBUG] Count before:", count_documents())
-
-                    stored_count = store_embeddings(embedded_chunks)
-
-                    print("[DEBUG] Stored count:", stored_count)
-                    print("[DEBUG] Count after:", count_documents())
-
-                st.session_state["stored_count"] = stored_count
-
-                st.success(
-                    f"Successfully stored {stored_count} chunks in Vector Database!"
-                )
-
-                st.success("Document processing completed!")
-
-    except Exception as e:
-        st.error("Document processing failed.")
-        st.exception(e)
+# Process Documents
+if st.button("Process Documents", disabled=not uploaded_files):
+    process_documents(uploaded_files)
 
 
 # Get data from session state
@@ -180,9 +266,9 @@ try:
         count_documents(),
     )
 
-except Exception as e:
+except Exception:
+    logger.exception("Failed to read Vector Database.")
     st.error("Failed to read Vector Database.")
-    st.exception(e)
 
 
 # Chunk Preview
@@ -196,6 +282,7 @@ if chunks:
             st.json(metadata)
             st.write(chunk["text"])
 
+
 st.divider()
 
 st.subheader("Ask a Question")
@@ -206,70 +293,79 @@ if st.button("Ask"):
     if not question.strip():
         st.warning("Please enter a question.")
 
-    elif count_documents() == 0:
-        st.warning("Please process documents first.")
-
     else:
-        with st.spinner("Generating answer..."):
-            try:
-                # Step 1: Query Embedding
-                query_embedding = embed_query(question)
+        try:
+            if count_documents() == 0:
+                st.warning("Please process documents first.")
 
-                # Step 2: Similarity Search
-                retrieved_chunks = similarity_search(
-                    query_embedding=query_embedding,
-                    top_k=3,
-                )
+            else:
+                with st.spinner("Generating answer..."):
+                    # Step 1: Query Embedding
+                    query_embedding = embed_query(question)
 
-                if not retrieved_chunks:
-                    st.warning("No documents found.")
-
-                else:
-                    # Step 3: Context Construction
-                    context = build_context(retrieved_chunks)
-
-                    # Step 4: Prompt Construction
-                    messages = build_prompt(
-                        question=question,
-                        context=context,
+                    # Step 2: Similarity Search
+                    retrieved_chunks = similarity_search(
+                        query_embedding=query_embedding,
+                        top_k=3,
                     )
 
-                    # Step 5: LLM Answer Generation
-                    answer = generate_answer(messages)
-
-                    try:
-                        citations = extract_citations(
-                            answer=answer,
-                            retrieved_chunks=retrieved_chunks,
-                        )
-
-                    except ValueError as error:
-                        st.error(f"Citation validation failed: {error}")
+                    if not retrieved_chunks:
+                        st.warning("No documents found.")
 
                     else:
-                        # Display answer
-                        st.subheader("Answer")
-                        st.markdown(answer)
+                        # Step 3: Context Construction
+                        context = build_context(retrieved_chunks)
 
-                        # Display sources
-                        st.subheader("Sources")
+                        # Step 4: Prompt Construction
+                        messages = build_prompt(
+                            question=question,
+                            context=context,
+                        )
 
-                        if citations:
-                            for citation in citations:
-                                source_number = citation["source_number"]
-                                source = citation["source"]
-                                page = citation["page"]
+                        # Step 5: LLM Answer Generation
+                        answer = generate_answer(messages)
 
-                                st.markdown(f"**[Source {source_number}]**")
-                                st.text(f"Document: {source}")
-                                st.text(f"Page: {page}")
+                        try:
+                            # Step 6: Source Citation
+                            citations = extract_citations(
+                                answer=answer,
+                                retrieved_chunks=retrieved_chunks,
+                            )
+
+                        except ValueError:
+                            logger.exception("Citation validation failed.")
+
+                            st.error(
+                                "Unable to validate answer sources. Please try again."
+                            )
 
                         else:
-                            st.info("No sources were cited.")
+                            # Display answer
+                            st.subheader("Answer")
+                            st.markdown(answer)
 
-                        # Debug information
-                        with st.expander("Debug: Source Citations"):
-                            st.json(citations)
+                            # Display sources
+                            st.subheader("Sources")
 
-            except Exception as error:
-                st.error(f"Failed to generate answer: {error}")
+                            if citations:
+                                for citation in citations:
+                                    source_number = citation["source_number"]
+                                    source = citation["source"]
+                                    page = citation["page"]
+
+                                    st.markdown(f"**[Source {source_number}]**")
+
+                                    st.text(f"Document: {source}")
+                                    st.text(f"Page: {page}")
+
+                            else:
+                                st.info("No sources were cited.")
+
+                            # Debug information
+                            with st.expander("Debug: Source Citations"):
+                                st.json(citations)
+
+        except Exception:
+            logger.exception("Failed to generate answer.")
+
+            st.error("Failed to generate answer. Please try again.")
