@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from rag.chunking import chunk_documents
 from rag.context import build_context
 from rag.embedding import embed_chunks, embed_query
+from rag.generation import generate_answer
 from rag.ingestion import extract_pdf_text
 from rag.prompt import build_prompt
 from rag.vector_store import (
@@ -195,54 +196,59 @@ if chunks:
             st.write(chunk["text"])
 
 st.divider()
-st.subheader("Ask Question")
 
-question = st.text_input("Enter your question")
+st.subheader("Ask a Question")
+
+question = st.text_input("Ask anything about company documents")
 
 if st.button("Ask"):
     if not question.strip():
         st.warning("Please enter a question.")
 
     elif count_documents() == 0:
-        st.warning("Please upload documents first.")
+        st.warning("Please process documents first.")
 
     else:
-        with st.spinner("Searching relevant documents..."):
-            # Step 1: Query Embedding
-            query_embedding = embed_query(question)
+        with st.spinner("Generating answer..."):
+            try:
+                # Step 1: Query Embedding
+                query_embedding = embed_query(question)
 
-            # Step 2: Similarity Search
-            retrieved_chunks = similarity_search(
-                query_embedding=query_embedding,
-                top_k=3,
-            )
+                # Step 2: Similarity Search
+                retrieved_chunks = similarity_search(
+                    query_embedding=query_embedding,
+                    top_k=3,
+                )
 
-            # Step 3: Context Construction
-            context = build_context(retrieved_chunks)
+                if not retrieved_chunks:
+                    st.warning("No documents found.")
 
-            # Step 4: Prompt Construction
-            messages = build_prompt(question, context)
+                else:
+                    # Step 3: Context Construction
+                    context = build_context(retrieved_chunks)
 
-            with st.expander("Debug: Generated Prompt"):
-                st.json(messages)
+                    # Step 4: Prompt Construction
+                    messages = build_prompt(
+                        question=question,
+                        context=context,
+                    )
 
-        if not retrieved_chunks:
-            st.warning("No relevant documents found.")
+                    # Step 5: LLM Answer Generation
+                    answer = generate_answer(messages)
 
-        else:
-            st.success("Context constructed successfully.")
+                    # Display Answer
+                    st.subheader("Answer")
+                    st.markdown(answer)
 
-            st.subheader("Retrieved Chunks")
+                    # Debug Information
+                    with st.expander("Retrieved Chunks"):
+                        st.json(retrieved_chunks)
 
-            for index, chunk in enumerate(retrieved_chunks, start=1):
-                metadata = chunk["metadata"]
+                    with st.expander("Generated Context"):
+                        st.text(context)
 
-                with st.expander(f"Chunk {index}"):
-                    st.write("Source:", metadata.get("source"))
-                    st.write("Page:", metadata.get("page"))
-                    st.write("Distance:", chunk["distance"])
-                    st.write("Similarity:", chunk["similarity"])
-                    st.write(chunk["text"])
+                    with st.expander("Generated Prompt"):
+                        st.json(messages)
 
-            st.subheader("Constructed Context")
-            st.code(context, language="text")
+            except Exception as error:
+                st.error(f"Failed to generate answer: {error}")

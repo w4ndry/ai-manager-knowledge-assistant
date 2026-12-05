@@ -5,12 +5,16 @@ from openai import OpenAI
 
 load_dotenv()
 
-client = OpenAI()
 
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 
 EMBEDDING_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", "64"))
+
+client = OpenAI(
+    api_key=OPENAI_API_KEY,
+    base_url="https://ai.sumopod.com/v1",
+)
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:
@@ -24,11 +28,6 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
     if EMBEDDING_BATCH_SIZE <= 0:
         raise ValueError("Batch size must be positive.")
-
-    client = OpenAI(
-        api_key=OPENAI_API_KEY,
-        base_url="https://ai.sumopod.com/v1",
-    )
 
     embeddings = []
 
@@ -69,11 +68,6 @@ def embed_chunks(chunks: list[dict]) -> list[dict]:
 def embed_query(query: str) -> list:
     if not query.strip():
         raise ValueError("Query cannot be empty")
-
-    client = OpenAI(
-        api_key=OPENAI_API_KEY,
-        base_url="https://ai.sumopod.com/v1",
-    )
 
     response = client.embeddings.create(
         model=EMBEDDING_MODEL,
