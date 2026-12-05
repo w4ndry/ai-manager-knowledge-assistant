@@ -4,6 +4,7 @@ import streamlit as st
 from dotenv import load_dotenv
 
 from rag.chunking import chunk_documents
+from rag.citation import extract_citations
 from rag.context import build_context
 from rag.embedding import embed_chunks, embed_query
 from rag.generation import generate_answer
@@ -236,19 +237,39 @@ if st.button("Ask"):
                     # Step 5: LLM Answer Generation
                     answer = generate_answer(messages)
 
-                    # Display Answer
-                    st.subheader("Answer")
-                    st.markdown(answer)
+                    try:
+                        citations = extract_citations(
+                            answer=answer,
+                            retrieved_chunks=retrieved_chunks,
+                        )
 
-                    # Debug Information
-                    with st.expander("Retrieved Chunks"):
-                        st.json(retrieved_chunks)
+                    except ValueError as error:
+                        st.error(f"Citation validation failed: {error}")
 
-                    with st.expander("Generated Context"):
-                        st.text(context)
+                    else:
+                        # Display answer
+                        st.subheader("Answer")
+                        st.markdown(answer)
 
-                    with st.expander("Generated Prompt"):
-                        st.json(messages)
+                        # Display sources
+                        st.subheader("Sources")
+
+                        if citations:
+                            for citation in citations:
+                                source_number = citation["source_number"]
+                                source = citation["source"]
+                                page = citation["page"]
+
+                                st.markdown(f"**[Source {source_number}]**")
+                                st.text(f"Document: {source}")
+                                st.text(f"Page: {page}")
+
+                        else:
+                            st.info("No sources were cited.")
+
+                        # Debug information
+                        with st.expander("Debug: Source Citations"):
+                            st.json(citations)
 
             except Exception as error:
                 st.error(f"Failed to generate answer: {error}")
