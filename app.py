@@ -9,7 +9,11 @@ from rag.citation import extract_citations
 from rag.context import build_context
 from rag.embedding import embed_chunks, embed_query
 from rag.generation import generate_answer
-from rag.ingestion import extract_pdf_text
+from rag.ingestion import (
+    MAX_FILE_SIZE_MB,
+    PDFValidationError,
+    extract_pdf_text,
+)
 from rag.prompt import build_prompt
 from rag.vector_store import (
     count_documents,
@@ -37,6 +41,7 @@ uploaded_files = st.file_uploader(
     "Upload company documents",
     type=["pdf"],
     accept_multiple_files=True,
+    help=(f"Only PDF files are allowed. Maximum {MAX_FILE_SIZE_MB} MB per file."),
 )
 
 # Initialize session state
@@ -105,26 +110,19 @@ def process_documents(uploaded_files):
                     documents.extend(valid_pages)
                     successful_files.append(filename)
 
-                except Exception as error:
-                    # Log technical errors in the terminal
+                except PDFValidationError as error:
+                    st.error(f"{filename}: {error}")
+                    failed_files.append(filename)
+
+                except Exception:
                     logger.exception(
                         "Failed to extract PDF: %s",
                         filename,
                     )
 
-                    error_message = str(error).lower()
-
-                    if "password-protected" in error_message:
-                        st.error(
-                            f"{filename} is password-protected. "
-                            "Please upload an unlocked PDF."
-                        )
-
-                    else:
-                        st.error(
-                            f"Unable to read {filename}. "
-                            "Please upload a valid PDF file."
-                        )
+                    st.error(
+                        f"Unable to read {filename}. Please upload a valid PDF file."
+                    )
 
                     failed_files.append(filename)
 
