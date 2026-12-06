@@ -30,6 +30,8 @@ except ValueError:
 
     st.stop()
 
+from pathlib import Path
+
 from rag.bootstrap import bootstrap_database
 from rag.chunking import chunk_documents
 from rag.citation import extract_citations
@@ -73,6 +75,43 @@ if AUTO_BOOTSTRAP_ENABLED:
 
 
 st.subheader("Document Upload")
+
+# Download Sample Documents
+with st.expander("Download Sample PDFs", expanded=True):
+    st.caption(
+        "Download these fictional company documents, "
+        "then upload them below to test document "
+        "processing and question answering."
+    )
+
+    sample_dir = Path(__file__).resolve().parent / "sample_documents"
+
+    sample_files = (
+        ("Company SOP", "01_Company_SOP.pdf"),
+        ("Employee Leave Policy", "02_Employee_Leave_Policy.pdf"),
+        ("Employee Handbook", "03_Employee_Handbook.pdf"),
+    )
+
+    for label, filename in sample_files:
+        try:
+            pdf_data = (sample_dir / filename).read_bytes()
+
+        except OSError:
+            logger.warning(
+                "Sample PDF unavailable: %s",
+                filename,
+            )
+            st.warning(f"{label} is currently unavailable.")
+            continue
+
+        st.download_button(
+            label=f"Download {label} (PDF)",
+            data=pdf_data,
+            file_name=filename,
+            mime="application/pdf",
+            key=f"download_sample_{filename}",
+            on_click="ignore",
+        )
 
 uploaded_files = st.file_uploader(
     "Upload company documents",
