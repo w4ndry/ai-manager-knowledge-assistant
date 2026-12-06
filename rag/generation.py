@@ -1,22 +1,16 @@
-import os
-
-from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()
-
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
-LLM_MODEL = os.getenv("LLM_MODEL", "gpt-6-luna")
-
-LLM_MAX_COMPLETION_TOKENS = int(os.getenv("LLM_MAX_COMPLETION_TOKENS", "1000"))
-
-LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "none")
-
+from rag.config import (
+    LLM_MAX_COMPLETION_TOKENS,
+    LLM_MODEL,
+    LLM_REASONING_EFFORT,
+    OPENAI_API_KEY,
+    OPENAI_BASE_URL,
+)
 
 client = OpenAI(
     api_key=OPENAI_API_KEY,
-    base_url="https://ai.sumopod.com/v1",
+    base_url=OPENAI_BASE_URL,
 )
 
 

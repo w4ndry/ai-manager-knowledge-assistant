@@ -1,8 +1,34 @@
 import logging
-import os
 
 import streamlit as st
-from dotenv import load_dotenv
+
+st.set_page_config(
+    page_title="AI Manager Knowledge Assistant",
+    page_icon="📚",
+)
+
+logger = logging.getLogger(__name__)
+
+
+# Load and validate configuration
+try:
+    from rag.config import (
+        CHUNK_OVERLAP,
+        CHUNK_SIZE,
+        TOP_K,
+        validate_config,
+    )
+
+    validate_config()
+
+except ValueError:
+    st.error(
+        "Invalid or missing application configuration. "
+        "Please contact the administrator."
+    )
+
+    st.stop()
+
 
 from rag.chunking import chunk_documents
 from rag.citation import extract_citations
@@ -21,20 +47,8 @@ from rag.vector_store import (
     store_embeddings,
 )
 
-load_dotenv()
-
-logger = logging.getLogger(__name__)
-
-CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
-CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "50"))
-TOP_K = int(os.getenv("TOP_K", "3"))
-
-st.set_page_config(
-    page_title="AI Manager Knowledge Assistant",
-    page_icon="📚",
-)
-
 st.title("AI Manager Knowledge Assistant")
+
 st.subheader("Document Upload")
 
 uploaded_files = st.file_uploader(

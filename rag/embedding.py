@@ -1,19 +1,15 @@
-import os
-
-from dotenv import load_dotenv
 from openai import OpenAI
 
-load_dotenv()
-
-
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-
-EMBEDDING_BATCH_SIZE = int(os.getenv("EMBEDDING_BATCH_SIZE", "64"))
+from rag.config import (
+    EMBEDDING_BATCH_SIZE,
+    EMBEDDING_MODEL,
+    OPENAI_API_KEY,
+    OPENAI_BASE_URL,
+)
 
 client = OpenAI(
     api_key=OPENAI_API_KEY,
-    base_url="https://ai.sumopod.com/v1",
+    base_url=OPENAI_BASE_URL,
 )
 
 
