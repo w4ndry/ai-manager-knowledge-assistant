@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 # Load and validate configuration
 try:
     from rag.config import (
+        AUTO_BOOTSTRAP_ENABLED,
         CHUNK_OVERLAP,
         CHUNK_SIZE,
         TOP_K,
@@ -29,7 +30,7 @@ except ValueError:
 
     st.stop()
 
-
+from rag.bootstrap import bootstrap_database
 from rag.chunking import chunk_documents
 from rag.citation import extract_citations
 from rag.context import build_context
@@ -48,6 +49,28 @@ from rag.vector_store import (
 )
 
 st.title("AI Manager Knowledge Assistant")
+
+
+# Initialize demo knowledge base
+if AUTO_BOOTSTRAP_ENABLED:
+    try:
+        if count_documents() == 0:
+            with st.spinner("Initializing sample knowledge base..."):
+                initialized_count = bootstrap_database()
+
+            if initialized_count > 0:
+                st.success("Sample knowledge base initialized successfully!")
+
+    except Exception:
+        logger.exception("Database bootstrap failed.")
+
+        st.error(
+            "Unable to initialize the sample knowledge base. "
+            "Please contact the administrator."
+        )
+
+        st.stop()
+
 
 st.subheader("Document Upload")
 

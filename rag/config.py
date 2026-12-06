@@ -46,6 +46,16 @@ CHROMA_COLLECTION = os.getenv(
     "company_knowledge",
 )
 
+# Database Bootstrap Configuration
+AUTO_BOOTSTRAP_ENABLED = (
+    os.getenv("AUTO_BOOTSTRAP_ENABLED", "false").strip().lower() == "true"
+)
+
+SAMPLE_DOCUMENTS_PATH = os.getenv(
+    "SAMPLE_DOCUMENTS_PATH",
+    "./sample_documents",
+)
+
 
 # RAG Configuration
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
