@@ -6,6 +6,8 @@
 __pycache__/
 *.pyc
 .pytest_cache/
+.coverage
+htmlcov/
 
 # Local documents
 data/documents/*
@@ -14,6 +16,7 @@ data/documents/*
 # Vector database
 data/chroma_db/*
 !data/chroma_db/.gitkeep
+chroma_db/
 
 # Streamlit secrets
 .streamlit/secrets.toml
@@ -22,3 +25,6 @@ data/chroma_db/*
 .vscode/
 .idea/
 .DS_Store
+
+# Logs
+*.log
