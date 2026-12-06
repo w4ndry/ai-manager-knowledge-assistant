@@ -23,6 +23,7 @@ logger = logging.getLogger(__name__)
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "500"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "50"))
+TOP_K = int(os.getenv("TOP_K", "3"))
 
 st.set_page_config(
     page_title="AI Manager Knowledge Assistant",
@@ -306,7 +307,7 @@ if st.button("Ask"):
                     # Step 2: Similarity Search
                     retrieved_chunks = similarity_search(
                         query_embedding=query_embedding,
-                        top_k=3,
+                        top_k=TOP_K,
                     )
 
                     if not retrieved_chunks:

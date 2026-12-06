@@ -1,4 +1,5 @@
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -14,7 +15,7 @@ from rag.generation import generate_answer
 from rag.prompt import build_prompt
 from rag.vector_store import count_documents, similarity_search
 
-TOP_K = 3
+TOP_K = int(os.getenv("TOP_K", "3"))
 
 DATASET_PATH = Path(__file__).resolve().parent / "evaluation" / "test_dataset.json"
 
@@ -192,6 +193,11 @@ def run_test_case(test_case):
 
 
 def main():
+    print("=" * 60)
+    print("RAG EVALUATION")
+    print(f"Top-K: {TOP_K}")
+    print("=" * 60)
+
     if count_documents() == 0:
         print("Vector database is empty.")
         print("Please process company documents first.")

@@ -1,0 +1,25 @@
+for k in 3 1 2 5 10; do
+    TOP_K=$k python evaluate.py | tee evaluation/results/top_k_$k.txt
+done
+---
+
+First Evalutaion
+---
+Top-K Experiment Results
+Total test cases: 6
+Top-K=1 | Passed: 5 | Avg latency: 2.01s
+Top-K=2 | Passed: 6 | Avg latency: 4.01s
+Top-K=3 | Passed: 6 | Avg latency: 2.21s
+Top-K=5 | Passed: 6 | Avg latency: 2.89s
+Top-K=10 | Passed: 6 | Avg latency: 2.48s
+
+
+Second Evalutaion
+---
+Top-K Experiment Results
+Total test cases: 6
+Top-K=1 | Passed: 5 | Avg latency: 2.68s
+Top-K=2 | Passed: 6 | Avg latency: 3.15s
+Top-K=3 | Passed: 6 | Avg latency: 2.31s
+Top-K=5 | Passed: 6 | Avg latency: 2.82s
+Top-K=10 | Passed: 6 | Avg latency: 2.70s

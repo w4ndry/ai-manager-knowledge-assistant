@@ -1,0 +1,103 @@
+============================================================
+RAG EVALUATION
+Top-K: 1
+============================================================
+
+============================================================
+Test Case: TC001
+Question: How many days of annual leave am I entitled to?
+
+Answer: You are entitled to 15 working days of annual leave per year, accruing at 1.25 days per completed month of service. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 2.00s
+Result: PASS
+
+============================================================
+Test Case: TC002
+Question: What is my yearly vacation allowance?
+
+Answer: The provided document does not specify the yearly vacation allowance. It only states that an employee accrues 7.5 annual leave days after completing six months of service [Source 1]. For your entitlement, contact Human Resources at hr@northstar.example [Source 1].
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 3, 'chunk_id': '02_Employee_Leave_Policy.pdf_p3_c1'}]
+retrieval: PASS
+unexpected_abstention: FAIL
+answer: FAIL
+citation: PASS
+Latency: 2.19s
+Result: FAIL
+
+============================================================
+Test Case: TC003
+Question: What are the company's standard working hours?
+
+Answer: The company’s standard working hours are 9:00 AM to 6:00 PM local time, Monday through Friday. [Source 1]
+Retrieved Sources: ['03_Employee_Handbook.pdf']
+Citations: [{'source_number': 1, 'source': '03_Employee_Handbook.pdf', 'page': 1, 'chunk_id': '03_Employee_Handbook.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 1.94s
+Result: PASS
+
+============================================================
+Test Case: TC004
+Question: What procedures are described in the company SOP?
+
+Answer: The SOP describes procedures for:
+
+- **Daily task management:** Review assigned tasks at the start of each workday and update their status before 5:00 PM on working days, using Not Started, In Progress, Blocked, or Completed. [Source 1]
+- **At-risk deadlines:** Notify the line manager within one business day, recording the reason, expected impact, and revised delivery date. [Source 1]
+- **Deliverable review:** Submit completed work to the line manager, who must respond within two business days. [Source 1]
+- **General responsibilities:** Employees follow assigned procedures, maintain accurate records, and report issues promptly; the SOP also assigns responsibilities for managers, Operations, IT Support, and Finance. [Source 1]
+
+Working hours and remote-work arrangements are covered by the Employee Handbook, rather than specified in this SOP excerpt. [Source 1]
+Retrieved Sources: ['01_Company_SOP.pdf']
+Citations: [{'source_number': 1, 'source': '01_Company_SOP.pdf', 'page': 1, 'chunk_id': '01_Company_SOP.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 2.74s
+Result: PASS
+
+============================================================
+Test Case: TC005
+Question: How many days of marriage leave am I entitled to?
+
+Answer: Marriage leave is not listed in the provided policy, so the entitlement is not available in the documents. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+abstention: PASS
+citation: PASS
+Latency: 1.60s
+Result: PASS
+
+============================================================
+Test Case: TC006
+Question: What is the capital city of Japan?
+
+Answer: The capital city of Japan is not specified in the provided document.
+Retrieved Sources: ['empty document - Google Docs.pdf']
+Citations: []
+abstention: PASS
+citation: PASS
+Latency: 1.57s
+Result: PASS
+
+============================================================
+EVALUATION SUMMARY
+============================================================
+Total Tests: 6
+Passed: 5
+Failed: 1
+Errors: 0
+Pass Rate: 83.33%
+retrieval: 100.00%
+answer: 50.00%
+citation: 100.00%
+abstention: 100.00%
+Average Latency: 2.01s

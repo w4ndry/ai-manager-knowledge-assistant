@@ -1,0 +1,104 @@
+============================================================
+RAG EVALUATION
+Top-K: 3
+============================================================
+
+============================================================
+Test Case: TC001
+Question: How many days of annual leave am I entitled to?
+
+Answer: Full-time employees are entitled to 15 working days of annual leave per year, accruing at 1.25 days for each completed month of service. Part-time employees’ entitlement is prorated according to scheduled working hours. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 2.36s
+Result: PASS
+
+============================================================
+Test Case: TC002
+Question: What is my yearly vacation allowance?
+
+Answer: If you’re a full-time employee, your annual leave allowance is **15 working days per leave year**, accruing at **1.25 days per completed month of service**. [Source 2] Part-time entitlements are prorated based on scheduled working hours. [Source 2]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 2, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 2.46s
+Result: PASS
+
+============================================================
+Test Case: TC003
+Question: What are the company's standard working hours?
+
+Answer: The standard working hours are 9:00 AM to 6:00 PM, Monday through Friday, local time. [Source 1]
+Retrieved Sources: ['03_Employee_Handbook.pdf', '01_Company_SOP.pdf', '01_Company_SOP.pdf']
+Citations: [{'source_number': 1, 'source': '03_Employee_Handbook.pdf', 'page': 1, 'chunk_id': '03_Employee_Handbook.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 1.82s
+Result: PASS
+
+============================================================
+Test Case: TC004
+Question: What procedures are described in the company SOP?
+
+Answer: The company SOP describes procedures for:
+
+- **Daily work management:** Review tasks at the start of each workday, update task status by 5:00 PM, alert the line manager within one business day if a deadline is at risk, and submit completed work for review. [Source 1]
+- **Purchases and expenses:** Submit purchase requests through the Finance Portal and obtain approvals based on the amount before ordering. Expense claims must be submitted within 14 calendar days with an itemized receipt or an explanation for a missing receipt. [Source 3]
+- **Document control:** Store official work files in the appropriate shared-drive folders, follow the prescribed naming convention, restrict confidential records, and review procedures every 12 months or after a material process change. [Source 3]
+- **IT support and incident reporting:** Submit routine IT issues through the Service Desk. Report suspected security incidents, lost devices, and unauthorized access to IT Support and the line manager immediately, and no later than one hour after discovery. [Source 2]
+- **Account and equipment requests:** Request software, equipment, and system access through the Service Desk; manager approval and IT permission checks are required. [Source 2]
+- **Onboarding and offboarding:** HR initiates onboarding at least five business days before the start date. For offboarding, IT revokes access by the final working day or earlier if HR directs, and equipment is returned by the final working day. [Source 2]
+- **Exceptions:** Exceptions to the SOP require written approval from the Operations Director. [Source 2]
+Retrieved Sources: ['01_Company_SOP.pdf', '01_Company_SOP.pdf', '01_Company_SOP.pdf']
+Citations: [{'source_number': 1, 'source': '01_Company_SOP.pdf', 'page': 1, 'chunk_id': '01_Company_SOP.pdf_p1_c1'}, {'source_number': 3, 'source': '01_Company_SOP.pdf', 'page': 2, 'chunk_id': '01_Company_SOP.pdf_p2_c1'}, {'source_number': 2, 'source': '01_Company_SOP.pdf', 'page': 3, 'chunk_id': '01_Company_SOP.pdf_p3_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 3.14s
+Result: PASS
+
+============================================================
+Test Case: TC005
+Question: How many days of marriage leave am I entitled to?
+
+Answer: Marriage leave is not listed in the provided leave policy, so the entitlement is not available in the documents. Contact HR for clarification. [Source 2]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 2, 'source': '02_Employee_Leave_Policy.pdf', 'page': 3, 'chunk_id': '02_Employee_Leave_Policy.pdf_p3_c1'}]
+abstention: PASS
+citation: PASS
+Latency: 1.81s
+Result: PASS
+
+============================================================
+Test Case: TC006
+Question: What is the capital city of Japan?
+
+Answer: The capital city of Japan is not specified in the provided documents.
+Retrieved Sources: ['empty document - Google Docs.pdf', '03_Employee_Handbook.pdf', '01_Company_SOP.pdf']
+Citations: []
+abstention: PASS
+citation: PASS
+Latency: 1.68s
+Result: PASS
+
+============================================================
+EVALUATION SUMMARY
+============================================================
+Total Tests: 6
+Passed: 6
+Failed: 0
+Errors: 0
+Pass Rate: 100.00%
+retrieval: 100.00%
+answer: 100.00%
+citation: 100.00%
+abstention: 100.00%
+Average Latency: 2.21s

@@ -1,0 +1,104 @@
+============================================================
+RAG EVALUATION
+Top-K: 5
+============================================================
+
+============================================================
+Test Case: TC001
+Question: How many days of annual leave am I entitled to?
+
+Answer: Full-time employees are entitled to 15 working days of annual leave per leave year, accruing at 1.25 days for each completed month of service. [Source 1] Part-time employees’ entitlement is prorated according to scheduled working hours. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '03_Employee_Handbook.pdf', '03_Employee_Handbook.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 5.09s
+Result: PASS
+
+============================================================
+Test Case: TC002
+Question: What is my yearly vacation allowance?
+
+Answer: Your annual leave allowance is 15 working days per leave year. It accrues at 1.25 days per completed month, and you can use accrued annual leave after completing the 90-day probation period unless HR approves an exception. [Source 2]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '03_Employee_Handbook.pdf', '03_Employee_Handbook.pdf']
+Citations: [{'source_number': 2, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 1.96s
+Result: PASS
+
+============================================================
+Test Case: TC003
+Question: What are the company's standard working hours?
+
+Answer: The company’s standard working hours are **9:00 AM to 6:00 PM local time, Monday through Friday**, with an unpaid lunch break from **12:00 PM to 1:00 PM**. [Source 1]
+Retrieved Sources: ['03_Employee_Handbook.pdf', '01_Company_SOP.pdf', '01_Company_SOP.pdf', '03_Employee_Handbook.pdf', '03_Employee_Handbook.pdf']
+Citations: [{'source_number': 1, 'source': '03_Employee_Handbook.pdf', 'page': 1, 'chunk_id': '03_Employee_Handbook.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 2.26s
+Result: PASS
+
+============================================================
+Test Case: TC004
+Question: What procedures are described in the company SOP?
+
+Answer: The company SOP describes procedures for:
+
+- **Daily work management:** Review assigned tasks at the start of each workday, update task status by 5:00 PM on working days, notify the manager within one business day if a deadline is at risk, and submit completed work for manager review. [Source 1]
+- **Purchases and expenses:** Submit purchase requests through the Finance Portal and obtain approvals based on the amount before ordering; submit eligible expense claims with receipts within 14 calendar days. [Source 3]
+- **Document control:** Store official work files in the appropriate shared-drive folder, follow the required naming convention, restrict confidential records to authorized users, and archive superseded policies. [Source 3]
+- **IT support and security incidents:** Submit routine technical issues through the IT Service Desk; report suspected security incidents, lost devices, or unauthorized access to IT and the manager immediately, no later than one hour after discovery. [Source 2]
+- **Account and equipment requests:** Request software, equipment, or system access through the IT Service Desk; the manager approves the business need and IT verifies permissions. [Source 2]
+- **Onboarding and offboarding:** HR initiates onboarding at least five business days before a start date; during offboarding, IT revokes access by the employee’s final working day and equipment is returned by then. [Source 2]
+- **Exceptions and related policies:** Exceptions require written approval from the Operations Director. [Source 2]
+Retrieved Sources: ['01_Company_SOP.pdf', '01_Company_SOP.pdf', '01_Company_SOP.pdf', '03_Employee_Handbook.pdf', '03_Employee_Handbook.pdf']
+Citations: [{'source_number': 1, 'source': '01_Company_SOP.pdf', 'page': 1, 'chunk_id': '01_Company_SOP.pdf_p1_c1'}, {'source_number': 3, 'source': '01_Company_SOP.pdf', 'page': 2, 'chunk_id': '01_Company_SOP.pdf_p2_c1'}, {'source_number': 2, 'source': '01_Company_SOP.pdf', 'page': 3, 'chunk_id': '01_Company_SOP.pdf_p3_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 4.61s
+Result: PASS
+
+============================================================
+Test Case: TC005
+Question: How many days of marriage leave am I entitled to?
+
+Answer: Marriage leave is not listed among the leave entitlements in the provided documents, so the number of days available is not specified. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf', '03_Employee_Handbook.pdf', '03_Employee_Handbook.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+abstention: PASS
+citation: PASS
+Latency: 1.97s
+Result: PASS
+
+============================================================
+Test Case: TC006
+Question: What is the capital city of Japan?
+
+Answer: The provided documents do not specify the capital city of Japan.
+Retrieved Sources: ['empty document - Google Docs.pdf', '03_Employee_Handbook.pdf', '01_Company_SOP.pdf', '03_Employee_Handbook.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: []
+abstention: PASS
+citation: PASS
+Latency: 1.46s
+Result: PASS
+
+============================================================
+EVALUATION SUMMARY
+============================================================
+Total Tests: 6
+Passed: 6
+Failed: 0
+Errors: 0
+Pass Rate: 100.00%
+retrieval: 100.00%
+answer: 100.00%
+citation: 100.00%
+abstention: 100.00%
+Average Latency: 2.89s

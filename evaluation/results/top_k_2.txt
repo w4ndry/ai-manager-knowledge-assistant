@@ -1,0 +1,102 @@
+============================================================
+RAG EVALUATION
+Top-K: 2
+============================================================
+
+============================================================
+Test Case: TC001
+Question: How many days of annual leave am I entitled to?
+
+Answer: You’re entitled to 15 working days of annual leave per year, accruing at 1.25 days per completed month of service. [Source 1]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 5.98s
+Result: PASS
+
+============================================================
+Test Case: TC002
+Question: What is my yearly vacation allowance?
+
+Answer: The annual leave allowance is 15 working days per year, accruing at 1.25 days per completed month of service. [Source 2] You may use accrued annual leave after completing the 90-calendar-day probation period, unless HR approves an exception. [Source 2]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 2, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+answer: PASS
+citation: PASS
+Latency: 2.01s
+Result: PASS
+
+============================================================
+Test Case: TC003
+Question: What are the company's standard working hours?
+
+Answer: The company’s standard working hours are 9:00 AM to 6:00 PM, Monday through Friday, local time. [Source 1]
+Retrieved Sources: ['03_Employee_Handbook.pdf', '01_Company_SOP.pdf']
+Citations: [{'source_number': 1, 'source': '03_Employee_Handbook.pdf', 'page': 1, 'chunk_id': '03_Employee_Handbook.pdf_p1_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 8.39s
+Result: PASS
+
+============================================================
+Test Case: TC004
+Question: What procedures are described in the company SOP?
+
+Answer: The SOP describes procedures for:
+
+- **Daily work management:** Review assigned tasks at the start of each workday, update task status by 5:00 PM on working days, notify the line manager within one business day if a deadline is at risk, and submit completed deliverables for manager review. [Source 1]
+- **Technical issues and incidents:** Submit routine technical issues through the IT Service Desk with the relevant details, and report suspected security incidents, lost devices, or unauthorized access immediately to IT Support and the line manager, no later than one hour after discovery. [Source 2]
+- **Software, equipment, and access requests:** Request these through the IT Service Desk; the line manager approves the business need and IT verifies permissions. Standard access requests are processed within two business days after approval. [Source 2]
+- **Onboarding and offboarding:** HR initiates onboarding at least five business days before a start date; IT prepares devices and access. For offboarding, IT revokes access by the final working day, or earlier if HR directs, and employees return company equipment by that day. [Source 2]
+- **Exceptions:** Exceptions to the SOP require written approval from the Operations Director. [Source 2]
+Retrieved Sources: ['01_Company_SOP.pdf', '01_Company_SOP.pdf']
+Citations: [{'source_number': 1, 'source': '01_Company_SOP.pdf', 'page': 1, 'chunk_id': '01_Company_SOP.pdf_p1_c1'}, {'source_number': 2, 'source': '01_Company_SOP.pdf', 'page': 3, 'chunk_id': '01_Company_SOP.pdf_p3_c1'}]
+retrieval: PASS
+unexpected_abstention: PASS
+citation: PASS
+Latency: 3.74s
+Result: PASS
+
+============================================================
+Test Case: TC005
+Question: How many days of marriage leave am I entitled to?
+
+Answer: Marriage leave is not listed in the provided leave policy, so the number of days available is not specified in the documents. [Source 1] For entitlement questions, contact Human Resources at hr@northstar.example. [Source 2]
+Retrieved Sources: ['02_Employee_Leave_Policy.pdf', '02_Employee_Leave_Policy.pdf']
+Citations: [{'source_number': 1, 'source': '02_Employee_Leave_Policy.pdf', 'page': 1, 'chunk_id': '02_Employee_Leave_Policy.pdf_p1_c1'}, {'source_number': 2, 'source': '02_Employee_Leave_Policy.pdf', 'page': 3, 'chunk_id': '02_Employee_Leave_Policy.pdf_p3_c1'}]
+abstention: PASS
+citation: PASS
+Latency: 1.91s
+Result: PASS
+
+============================================================
+Test Case: TC006
+Question: What is the capital city of Japan?
+
+Answer: The capital city of Japan is not specified in the provided documents.
+Retrieved Sources: ['empty document - Google Docs.pdf', '03_Employee_Handbook.pdf']
+Citations: []
+abstention: PASS
+citation: PASS
+Latency: 2.00s
+Result: PASS
+
+============================================================
+EVALUATION SUMMARY
+============================================================
+Total Tests: 6
+Passed: 6
+Failed: 0
+Errors: 0
+Pass Rate: 100.00%
+retrieval: 100.00%
+answer: 100.00%
+citation: 100.00%
+abstention: 100.00%
+Average Latency: 4.01s
